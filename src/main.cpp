@@ -8,6 +8,9 @@ String senha;
 String senhaCorreta = "1234";
 int tentativas = 1;
 
+bool bloqueado = false;
+unsigned long tempoblock;
+
 void menu(){
   Serial.println("=== COFRE ===");
   Serial.println("1 - Abrir Cofre");
@@ -18,11 +21,20 @@ void menu(){
 
 void setup(){
   Serial.begin(9600);
-  Serial.setTimeout(9000);
+  Serial.setTimeout(10000);
   menu();
 }
 
 void loop(){
+
+  if(bloqueado){
+    if(millis() - tempoblock >= 5000){
+      bloqueado = false;
+      tentativas = 1;
+      menu();
+    }
+    return;
+  }
 
   if(abricofre){
     if(Serial.available()){
@@ -33,6 +45,7 @@ void loop(){
       if(senha == senhaCorreta){
         Serial.println("Cofre Aberto");
         abricofre = false;
+        tentativas = 1;
         menu();
       }else{
         Serial.println("Senha errada");
@@ -43,7 +56,9 @@ void loop(){
           if(tentativas >= 4){
             Serial.println("Bloqueado aguarde 5s");
             abricofre = false;
-            menu();
+            tempoblock = millis();
+            bloqueado = true;
+        
           }
       }
     }
@@ -63,7 +78,7 @@ void loop(){
   
     break;
     case 2:
-    Serial.println("Informações");
+    Serial.println("Informações \n A senha é uma sequencia de numeros inteiros");
     menu();
     break;
     case 3:
