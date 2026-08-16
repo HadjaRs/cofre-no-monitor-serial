@@ -11,11 +11,17 @@ int tentativas = 1;
 bool bloqueado = false;
 unsigned long tempoblock;
 
+bool alteraSenha = false;
+String senhaAtual;
+String novaSenha;
+int estadoAlterar = 0;
+
 void menu(){
+  Serial.println();
   Serial.println("=== COFRE ===");
   Serial.println("1 - Abrir Cofre");
   Serial.println("2 - Informações");
-  Serial.println("3 - Sair");
+  Serial.println("3 - Alterar Senha");
   Serial.println("Escolha uma opcao: ");
 }
 
@@ -57,12 +63,39 @@ void loop(){
             Serial.println("Bloqueado aguarde 5s");
             abricofre = false;
             tempoblock = millis();
-            bloqueado = true;
-        
+            bloqueado = true;       
           }
       }
     }
     return;
+  }
+
+  if(alteraSenha){
+    if(Serial.available()){
+     if(estadoAlterar == 1){
+
+      senhaAtual = Serial.readStringUntil('\n');
+      senhaAtual.trim();
+
+      if(senhaAtual == senhaCorreta){
+      Serial.println("Digite a nova senha: ");
+      estadoAlterar = 2;
+      }else{
+      Serial.println("Senha Errada. Voltando..");
+      alteraSenha = false;
+      menu();
+    }
+
+  }else if(estadoAlterar == 2){
+    novaSenha = Serial.readStringUntil('\n');
+    novaSenha.trim();
+    Serial.println("Senha Alterada");
+    senhaCorreta = novaSenha;
+    alteraSenha = false;
+    menu();
+  }
+  }
+  return;
   }
 
   if(Serial.available()){
@@ -75,16 +108,15 @@ void loop(){
     case 1:
     Serial.println("Digite a senha: ");
     abricofre = true;
-  
     break;
     case 2:
     Serial.println("Informações \n A senha é uma sequencia de numeros inteiros");
     menu();
     break;
     case 3:
-    Serial.println("Saindo..");
-    delay(500);
-    menu();
+    Serial.println("Digite a senha atual: ");
+    alteraSenha = true;
+    estadoAlterar = 1;
     break;
     default:
     Serial.println("Escolha Inválida");
